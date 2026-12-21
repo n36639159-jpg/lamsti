@@ -1,0 +1,54 @@
+
+name: Build Lamsti Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'lamsti_android_project.zip'
+      - '.github/workflows/android.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Prepare project
+        run: |
+          unzip lamsti_android_project.zip -d source
+          flutter create --platforms=android --org com.lamsti --project-name lamsti app
+          cp source/pubspec.yaml app/pubspec.yaml
+          mkdir -p app/lib
+          cp source/lib/main.dart app/lib/main.dart
+
+      - name: Get dependencies
+        working-directory: app
+        run: flutter pub get
+
+      - name: Build Android App Bundle
+        working-directory: app
+        run: flutter build appbundle --release
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: lamsti-android-aab
+          path: app/build/app/outputs/bundle/release/app-release.aab
