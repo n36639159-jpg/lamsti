@@ -37,7 +37,7 @@ jobs:
           flutter create --platforms=android --org com.lamsti --project-name lamsti app
           cp source/pubspec.yaml app/pubspec.yaml
           mkdir -p app/lib
-          cp source/lib/main.dart app/lib/main.dart
+          cp lib/main.dart app/lib/main.dart
 
       - name: Get dependencies
         working-directory: app
