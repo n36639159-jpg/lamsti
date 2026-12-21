@@ -1,0 +1,233 @@
+
+import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const ANPharmaApp());
+}
+
+class ANPharmaApp extends StatelessWidget {
+  const ANPharmaApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'AN Pharma | أحمد نجيب',
+      theme: ThemeData(
+        useMaterial3: true,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF087F8C),
+        ),
+        fontFamily: 'Roboto',
+      ),
+      home: const MedicineHome(),
+    );
+  }
+}
+
+class Medicine {
+  final String name;
+  final String scientific;
+  final String use;
+  final String warning;
+
+  const Medicine({
+    required this.name,
+    required this.scientific,
+    required this.use,
+    required this.warning,
+  });
+}
+
+const medicines = <Medicine>[
+  Medicine(
+    name: 'باراسيتامول',
+    scientific: 'Paracetamol',
+    use: 'مسكن للألم وخافض للحرارة.',
+    warning: 'تجنّب تجاوز الجرعة الموصى بها؛ فالزيادة قد تسبب تلف الكبد.',
+  ),
+  Medicine(
+    name: 'أموكسيسيلين',
+    scientific: 'Amoxicillin',
+    use: 'مضاد حيوي لبعض الالتهابات البكتيرية.',
+    warning: 'يُستخدم بوصفة مناسبة، ولا يفيد في علاج الفيروسات.',
+  ),
+  Medicine(
+    name: 'محلول الإماهة الفموي',
+    scientific: 'Oral Rehydration Salts',
+    use: 'تعويض السوائل والأملاح المفقودة بسبب الإسهال.',
+    warning: 'يُحضّر بكمية الماء المكتوبة على العبوة بدقة.',
+  ),
+  Medicine(
+    name: 'إيبوبروفين',
+    scientific: 'Ibuprofen',
+    use: 'مسكن للألم ومضاد للالتهاب وخافض للحرارة.',
+    warning: 'قد لا يناسب مرضى قرحة المعدة أو أمراض الكلى وبعض حالات الحمل.',
+  ),
+];
+
+class MedicineHome extends StatefulWidget {
+  const MedicineHome({super.key});
+
+  @override
+  State<MedicineHome> createState() => _MedicineHomeState();
+}
+
+class _MedicineHomeState extends State<MedicineHome> {
+  String search = '';
+
+  @override
+  Widget build(BuildContext context) {
+    final results = medicines.where((medicine) {
+      final query = search.trim().toLowerCase();
+      return medicine.name.toLowerCase().contains(query) ||
+          medicine.scientific.toLowerCase().contains(query) ||
+          medicine.use.toLowerCase().contains(query);
+    }).toList();
+
+    return Directionality(
+      textDirection: TextDirection.rtl,
+      child: Scaffold(
+        appBar: AppBar(
+          title: const Text(
+            'AN Pharma',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          centerTitle: true,
+          backgroundColor: const Color(0xFF087F8C),
+          foregroundColor: Colors.white,
+        ),
+        body: Column(
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(20),
+              color: const Color(0xFF087F8C),
+              child: const Column(
+                children: [
+                  Icon(
+                    Icons.medical_services,
+                    size: 48,
+                    color: Colors.white,
+                  ),
+                  SizedBox(height: 8),
+                  Text(
+                    'دليل الأدوية الشامل',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 23,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'إعداد أحمد نجيب',
+                    style: TextStyle(color: Colors.white70),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: TextField(
+                onChanged: (value) {
+                  setState(() => search = value);
+                },
+                decoration: InputDecoration(
+                  hintText: 'ابحث بالاسم أو المادة العلمية...',
+                  prefixIcon: const Icon(Icons.search),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+            ),
+            Expanded(
+              child: results.isEmpty
+                  ? const Center(child: Text('لا توجد نتائج مطابقة'))
+                  : ListView.builder(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      itemCount: results.length,
+                      itemBuilder: (context, index) {
+                        final medicine = results[index];
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 10),
+                          child: ListTile(
+                            leading: const CircleAvatar(
+                              child: Icon(Icons.medication),
+                            ),
+                            title: Text(
+                              medicine.name,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            subtitle: Text(medicine.scientific),
+                            trailing: const Icon(Icons.arrow_forward_ios),
+                            onTap: () {
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                  title: Text(medicine.name),
+                                  content: SingleChildScrollView(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Text(
+                                          'الاسم العلمي',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        Text(medicine.scientific),
+                                        const SizedBox(height: 12),
+                                        const Text(
+                                          'الاستخدام',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        Text(medicine.use),
+                                        const SizedBox(height: 12),
+                                        const Text(
+                                          'تنبيهات مهمة',
+                                          style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                        Text(medicine.warning),
+                                      ],
+                                    ),
+                                  ),
+                                  actions: [
+                                    TextButton(
+                                      onPressed: () =>
+                                          Navigator.pop(context),
+                                      child: const Text('إغلاق'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
+            ),
+            const Padding(
+              padding: EdgeInsets.all(12),
+              child: Text(
+                'مرجع أولي للتثقيف الدوائي، وليس بديلًا عن المراجع '
+                'السريرية المعتمدة أو التقييم الطبي.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 11, color: Colors.grey),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
